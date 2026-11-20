@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 3 – Krillion Python Game</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --link-color: #65a5ee;
+            --link-hover: #65a5eede;
+            --bg: #ffffff;
+            --text: #2c3e50;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f8f9fa;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: 2rem auto; padding: 2rem 1.5rem; }
+        h1 { margin-bottom: 0.5rem; text-align: center; }
+        nav { background: var(--primary); padding: 0.8rem 1.5rem; }
+        nav ul { list-style: none; display: flex; gap: 1.5rem; }
+        nav ul li a { color: white; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        nav ul li a:hover { color: var(--accent); }
+        .code-box { background: #2c3e50; color: #f5f5f5; padding: 2rem; border-radius: 16px; margin: 2rem 0; }
+        .code-box pre { overflow-x: auto; }
+        .code-box code { font-family: "Fira Code", "Consolas", "Monaco", monospace; font-size: 0.9rem; }
+        .btn { display: inline-block; padding: 0.6rem 1.2rem; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; margin: 0.5rem; }
+        .btn:hover { background: #c0392b; }
+        footer { text-align: center; padding: 2rem; color: #777; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>Assignment 3: Krillion Python Game</h1>
+
+        <div class="code-box">
+            <h3>Base file: <code>Assignment-3-Krillion.py</code></h3>
+            <pre><code>#!/usr/bin/env python3
+"""Assignment-3-Krillion - Base game template"""
+
+import sys
+import time
+import random
+
+
+def display_welcome():
+    print("=" * 40)
+    print("   Welcome to Krillion!")
+    print("=" * 40)
+
+
+def get_user_choice():
+    while True:
+        choice = input("\nYour move (or 'quit' to exit): ").strip().lower()
+        if choice in ("quit", "q"):
+            print("Thanks for playing!")
+            sys.exit(0)
+        elif choice:
+            return choice
+        else:
+            print("Please enter a valid move.")
+
+
+def main():
+    display_welcome()
+    score = 0
+    print("\nStarting game loop... (press Ctrl+C or type 'quit' to stop)\n")
+
+    try:
+        while True:
+            choice = get_user_choice()
+            # --- TODO: Add your game logic here ---
+            score += 1
+            print(f"Score: {score}")
+    except KeyboardInterrupt:
+        print("\n\nGame interrupted. Final score: {}".format(score))
+
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+        </div>
+
+        <a href="projects.html" class="btn">← Back to Projects</a>
+    </div>
+
+    <footer>
+        &copy; 2026 AI109WebsiteRM
+    </footer>
+</body>
+</html>
