@@ -91,8 +91,8 @@
                     "plankton": ["Italy", "Ireland", "France"],
                     "schooler": ["UK", "Australia", "Spain", "Japan", "Germany"],
                     "rare": ["Brazil", "Mexico", "Egypt", "New Zealand", "Peru", "South Korea", "Austria", "Argentina"],
-                    "deep_cut": ["Fiji", "Iceland", "Uruguay"],
-                    "krillion": ["Faroe Islands", "Greenland", "Liechtenstein"],
+                    "deep_cut": ["Chile", "Columbia", "Costa Rica", "Czech Republic", "Guatemala", "Morocco", "Poland", "South Africa", "Thailand"],
+                    "krillion": ["Taiwan"],
                 },
             },
             {
@@ -118,7 +118,7 @@
             {
                 "prompt": "Name a course code (ex: PHIL (Philosophy)) (not counting courses at other universities)",
                 "answers": {
-                    "plankton": ["ART", "BUS", "CHEM", "ECON", "EDUC", "ENG", "FREN", "HIST", "ITAL", "LANG", "NURS", "PHIL", "POL", "PSY", "SPAN", "TRS"],
+                    "plankton": ["ART", "BUS", "CHEM", "ECON", "EDUC", "ENG", "FREN", "HIST", "ITAL", "LANG", "NURS", "PHIL", "POL", "PSY", "SPAN", "TRS", "MATH"],
                     "schooler": ["ACCT", "ANTH", "ASL", "BIOL", "CEE", "CSC", "DNCE", "DR", "ENGR", "FIN", "GER", "GS", "HUM", "LAT", "LAW", "PHYS", "SAS", "MDIA"],
                     "rare": ["ARPL", "BE", "BMAG", "CHN", "CLAS", "CRIM", "DA", "EE", "ENTR", "EURO", "GR", "IENG", "INFO", "SEM", "SOC", "UGS", "ME"],
                     "deep_cut": ["AFRI", "APN", "ARAB", "ASWR", "CL", "CMGT", "ECST", "GL", "HUMM", "HUMR", "IRSH", "PLCY", "SARC", "SRES", "SSS", "WASH"],
@@ -130,7 +130,7 @@
         let currentRound = 0;
         let totalScore = 0;
         let timerInterval = null;
-        let timerSeconds = 25;
+        let timerSeconds = 30;
         let gameStarted = false;
 
         // DOM elements
@@ -175,10 +175,10 @@
             roundInfo.textContent = `Round ${currentRound + 1} of 4`;
         }
 
-        // Start the 25-second countdown timer
+        // Start the 30-second countdown timer
         function startTimer() {
-            timerSeconds = 25;
-            timerBox.textContent = '25:00';
+            timerSeconds = 30;
+            timerBox.textContent = '30:00';
             
             // Clear any existing interval
             if (timerInterval) {
@@ -229,7 +229,17 @@
                 // Incorrect answer - show not correct, but KEEP the round going
                 // Do NOT clear the timer or advance the round
                 showResult(0, userAnswer, 'incorrect');
-                // Do NOT advance currentRound - let user try again
+                
+// Check for hyphen split match
+const hyphenMatch = findHyphenSplitMatch(userAnswer);
+if (hyphenMatch) {
+    // User typed a part of a hyphenated answer
+    // Show "Did you mean" and wait for confirmation
+    hyphenSplitConfirm(userAnswer, hyphenMatch.match);
+    return;
+}
+
+// Do NOT advance currentRound - let user try again
                 return;
             }
 
