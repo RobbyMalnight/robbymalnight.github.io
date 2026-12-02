@@ -98,10 +98,10 @@
             {
                 "prompt": "Name a building on campus",
                 "answers": {
-                    "plankton": ["Pryz", "Conway", "Maloney", "Mullen", "Caldwell", "Garvey", "Flather/Ryan/Reagan"],
-                    "schooler": ["Gibbons", "Shahan", "Mcgivney", "Pangborn", "Crough", "Mcmahon", "Columbus School of Law", "Hannan", "Leahy", "CV", "Kane/Medical Center", "Opus", "Mills N/S", "Dufour"],
-                    "rare": ["Father O'Conell", "McCortWard", "Ward", "Hartke", "St. Lawrence Village", "O'Boyle", "Aquinas"],
-                    "deep_cut": ["Nursing-Bio", "Gowan", "Curley", "Salve Regina", "Nugent", "Marist", "Power Plant"],
+                    "plankton": ["Pryzbyla Center", "Conway", "Maloney", "Mullen", "Caldwell", "Garvey", "Flather/Ryan/Reagan"],
+                    "schooler": ["Gibbons", "Quinn", "Reardon", "Camalier", "Walton", "Mcdonald", "Shahan", "Mcgivney", "Pangborn", "Crough", "Mcmahon", "Columbus School of Law", "Hannan", "Leahy", "Centenial Village", "Kane/Medical Center", "Opus", "Mills North", "Mills South", "Dufour"],
+                    "rare": ["Father O'Conell", "McCort Ward", "Ward", "Hartke", "St. Lawrence Village", "Engelhard", "Unanue", "O'Boyle", "Aquinas"],
+                    "deep_cut": ["Nursing-Bio", "Gowan", "Curley", "Salve Regina", "Nugent", "Marist", "Power Plant", "Marist Annex"],
                     "krillion": ["McCarthy"],
                 },
             },
@@ -116,9 +116,9 @@
                 },
             },
             {
-                "prompt": "Name a course code (ex: PHIL (Philosophy)) (not counting courses at other universities)",
+                "prompt": "Name a course code offered at CUA that is not in the Honors program",
                 "answers": {
-                    "plankton": ["ART", "BUS", "CHEM", "ECON", "EDUC", "ENG", "FREN", "HIST", "ITAL", "LANG", "NURS", "PHIL", "POL", "PSY", "SPAN", "TRS", "MATH"],
+                    "plankton": ["ART", "AI", "FREE", "TRAN", "BUS", "CHEM", "ECON", "EDUC", "ENG", "FREN", "HIST", "ITAL", "LANG", "NURS", "PHIL", "POL", "PSY", "SPAN", "TRS", "MATH"],
                     "schooler": ["ACCT", "ANTH", "ASL", "BIOL", "CEE", "CSC", "DNCE", "DR", "ENGR", "FIN", "GER", "GS", "HUM", "LAT", "LAW", "PHYS", "SAS", "MDIA"],
                     "rare": ["ARPL", "BE", "BMAG", "CHN", "CLAS", "CRIM", "DA", "EE", "ENTR", "EURO", "GR", "IENG", "INFO", "SEM", "SOC", "UGS", "ME"],
                     "deep_cut": ["AFRI", "APN", "ARAB", "ASWR", "CL", "CMGT", "ECST", "GL", "HUMM", "HUMR", "IRSH", "PLCY", "SARC", "SRES", "SSS", "WASH"],
@@ -257,12 +257,25 @@ if (hyphenMatch) {
         }
 
         // Get rarity level of answer
+        function normalizeAnswer(answer) {
+            // Remove hyphens, slashes, and normalize spaces, then lowercase
+            return answer.replace(/[-/\s]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
         function getRarityLevel(userAnswer) {
             const promptData = PROMPTS[currentRound];
             const answers = promptData['answers'];
+            const normalizedUser = normalizeAnswer(userAnswer);
             for (const level of Object.keys(answers)) {
-                if (answers[level].includes(userAnswer)) {
+                const normalizedAnswers = answers[level].map(normalizeAnswer);
+                if (normalizedAnswers.includes(normalizedUser)) {
                     return level;
+                }
+                // Also check if userAnswer is a substring of any answer
+                for (const correctAnswer of answers[level]) {
+                    if (normalizeAnswer(correctAnswer).includes(normalizedUser) || normalizedUser.includes(normalizeAnswer(correctAnswer))) {
+                        return level;
+                    }
                 }
             }
             return null;
@@ -284,6 +297,83 @@ if (hyphenMatch) {
         function getRarityLevelName(points) {
             const levels = {10: 'Plankton', 25: 'Schooler', 50: 'Rare', 85: 'Deep Cut', 100: 'Krillion'};
             return levels[points] || 'Unknown';
+        }
+
+        // Helper function to normalize answers (remove hyphens, slashes, normalize spaces)
+        function normalizeAnswer(answer) {
+            return answer.replace(/[-/\s]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
+        // Helper function to find hyphen/slash split matches
+        function findHyphenSplitMatch(userAnswer) {
+            // Get all correct answers for current round
+            const promptData = PROMPTS[currentRound];
+            const answers = promptData['answers'];
+            const allCorrectAnswers = [];
+            for (const level of Object.keys(answers)) {
+                allCorrectAnswers = allCorrectAnswers.concat(answers[level]);
+            }
+            
+            // Normalize the user answer
+            const normalizedUser = normalizeAnswer(userAnswer);
+            
+            // Check each correct answer for hyphen/slash split match
+            for (const correctAnswer of allCorrectAnswers) {
+                const normalizedCorrect = normalizeAnswer(correctAnswer);
+                
+                // If user answer is contained in the correct answer
+                if (normalizedCorrect.includes(normalizedUser)) {
+                    // Check if there's a hyphen or slash in the correct answer
+                    // that might be causing the mismatch
+                    const parts = correctAnswer.split(/[\-/]/);
+                    for (const part of parts) {
+                        if (normalizeAnswer(part).includes(normalizedUser)) {
+                            return { match: part, fullAnswer: correctAnswer };
+                        }
+                    }
+                }
+                
+                // Check if any part of the hyphen/slash-separated answer matches
+                const parts = correctAnswer.split(/[\-/]/);
+                for (const part of parts) {
+                    if (normalizeAnswer(part) === normalizedUser) {
+                        return { match: part, fullAnswer: correctAnswer };
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Helper function to handle hyphen/slash split confirmation
+        function hyphenSplitConfirm(userAnswer, matchedAnswer) {
+            // Show did-you-mean message
+            msgDiv.innerHTML = `
+                ❌ Not exact match, but close!\n                
+                Did you mean: <strong>${matchedAnswer}</strong>?\n                
+                <button class="btn btn-secondary" onclick="confirmHyphenMatch('${matchedAnswer}')">Yes</button> 
+                <button class="btn btn-secondary" onclick="hideMsg()">No</button>
+            `;
+        }
+
+        // Helper to confirm the match
+        function confirmHyphenMatch(matchedAnswer) {
+            // Mark as correct by calling showResult with correct points
+            const rarity = getRarityLevel(userAnswer);
+            if (rarity !== null) {
+                const points = awardPoints(rarity);
+                totalScore += points;
+                showResult(points, userAnswer, 'correct');
+                // Advance round after delay
+                setTimeout(() => {
+                    currentRound++;
+                    showPrompt();
+                }, 1500);
+            }
+        }
+
+        // Helper to hide the message
+        function hideMsg() {
+            msgDiv.textContent = '';
         }
 
         // Display round result
