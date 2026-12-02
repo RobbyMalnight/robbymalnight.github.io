@@ -223,31 +223,23 @@
                 }
             }
 
-            clearInterval(timerInterval);
-            timerInterval = null;
-
             const rarity = getRarityLevel(userAnswer);
+
             if (rarity === null) {
-                // Answer not in list - show not correct and allow retry if time remaining
+                // Incorrect answer - show not correct, but KEEP the round going
+                // Do NOT clear the timer or advance the round
                 showResult(0, userAnswer, 'incorrect');
-                // Start timer again if still running (it was stopped when user answered)
-                if (timerInterval) {
-                    // Timer was already cleared, so we can't restart it here easily
-                    // Just move to next round after a brief pause
-                    setTimeout(() => {
-                        currentRound++;
-                        showPrompt();
-                    }, 1500);
-                }
+                // Do NOT advance currentRound - let user try again
                 return;
             }
 
+            // Correct answer
             const points = awardPoints(rarity);
             totalScore += points;
 
             showResult(points, userAnswer, 'correct');
 
-            // Move to next round after 1.5 seconds
+            // Correct answer - advance to next round after 1.5 seconds
             setTimeout(() => {
                 currentRound++;
                 showPrompt();
