@@ -200,7 +200,7 @@
         
         function handleTimeout() {
             totalScore += 0;
-            showResult(0, '', 'timeout');
+            show_result(0, '', 'timeout');
             setTimeout(() => {
                 currentRound++;
                 showPrompt();
@@ -220,7 +220,7 @@
             const rarity = getRarityLevel(userAnswer);
             const points = awardPoints(rarity);
             totalScore += points;
-            showResult(points, userAnswer, 'answered');
+            show_result(points, userAnswer, 'answered');
             setTimeout(() => {
                 currentRound++;
                 showPrompt();
