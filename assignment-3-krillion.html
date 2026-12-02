@@ -417,18 +417,15 @@ if (hyphenMatch) {
             finalScoreDisplay.textContent = totalScore;
             // Determine response based on average
             const response = getAverageResponse(averageScore);
-            const responseDiv = document.createElement('div');
-            responseDiv.style.marginTop = '1rem';
-            responseDiv.style.fontSize = '1.2rem';
-            responseDiv.style.fontWeight = 'bold';
-            responseDiv.style.color = '#2c3e50';
-            if (response) {
-                responseDiv.innerHTML = `📊 Average: ${averageScore.toFixed(1)}
-                ${response}`;
-            } else {
-                responseDiv.innerHTML = `📊 Average: ${averageScore.toFixed(1)}`;
-            }
-            finalScoreDisplay.parentNode.insertBefore(responseDiv, finalScore.nextSibling);
+            // Create response element (not bolded, on new line)
+            const responseElem = document.createElement('p');
+            responseElem.style.marginTop = '0.5rem';
+            responseElem.style.fontSize = '1rem';
+            responseElem.style.fontWeight = 'normal';
+            responseElem.style.color = '#2c3e50';
+            responseElem.textContent = response ? averageScore.toFixed(1) + ': ' + response : averageScore.toFixed(1);
+            // Insert after final score (only once)
+            finalScoreDisplay.parentNode.insertBefore(responseElem, finalScore.nextSibling);
             finalScreen.style.display = 'block';
         }
 
