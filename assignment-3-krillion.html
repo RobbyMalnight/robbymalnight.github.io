@@ -100,7 +100,7 @@
                 "answers": {
                     "plankton": ["Pryz", "Conway", "Maloney", "Mullen", "Caldwell", "Garvey", "Flather/Ryan/Reagan"],
                     "schooler": ["Gibbons", "Shahan", "Mcgivney", "Pangborn", "Crough", "Mcmahon", "Columbus School of Law", "Hannan", "Leahy", "CV", "Kane/Medical Center", "Opus", "Mills N/S", "Dufour"],
-                    "rare": ["Father O' Conell", "McCortWard", "Ward", "Hartke", "St. Lawrence Village", "O'Boyle", "Aquinas"],
+                    "rare": ["Father O'Conell", "McCortWard", "Ward", "Hartke", "St. Lawrence Village", "O'Boyle", "Aquinas"],
                     "deep_cut": ["Nursing-Bio", "Gowan", "Curley", "Salve Regina", "Nugent", "Marist", "Power Plant"],
                     "krillion": ["McCarthy"],
                 },
@@ -214,21 +214,39 @@
         // Process user's answer
         function submitAnswer() {
             const userAnswer = answerInput.value.trim();
-            if (!userAnswer && timerInterval) {
-                // If no answer but timer running, still process
-                handleTimeout();
-                return;
+            if (!userAnswer) {
+                if (timerInterval) {
+                    handleTimeout();
+                } else {
+                    // Timer already up, don't process
+                    return;
+                }
             }
-            
+
             clearInterval(timerInterval);
             timerInterval = null;
-            
+
             const rarity = getRarityLevel(userAnswer);
+            if (rarity === null) {
+                // Answer not in list - show not correct and allow retry if time remaining
+                showResult(0, userAnswer, 'incorrect');
+                // Start timer again if still running (it was stopped when user answered)
+                if (timerInterval) {
+                    // Timer was already cleared, so we can't restart it here easily
+                    // Just move to next round after a brief pause
+                    setTimeout(() => {
+                        currentRound++;
+                        showPrompt();
+                    }, 1500);
+                }
+                return;
+            }
+
             const points = awardPoints(rarity);
             totalScore += points;
-            
+
             showResult(points, userAnswer, 'correct');
-            
+
             // Move to next round after 1.5 seconds
             setTimeout(() => {
                 currentRound++;
@@ -245,7 +263,7 @@
                     return level;
                 }
             }
-            return 'krillion';
+            return null;
         }
 
         // Award points based on rarity
@@ -269,12 +287,14 @@
         // Display round result
         function showResult(points, userAnswer, status) {
             msgDiv.textContent = '';
-            
+
             const resultDiv = document.createElement('div');
             resultDiv.style.minHeight = '20px';
-            
+
             if (status === 'timeout') {
                 resultDiv.innerHTML = '⏰ Time\'s up! No points awarded.';
+            } else if (status === 'incorrect') {
+                resultDiv.innerHTML = '❌ Not correct! Try another answer.';
             } else {
                 const rarityName = getRarityLevelName(points);
                 resultDiv.innerHTML = `✓ ${rarityName}! +${points} points`;
@@ -286,7 +306,7 @@
                     resultDiv.appendChild(smallDiv);
                 }
             }
-            
+
             msgDiv.appendChild(resultDiv);
             scoreDisplay.textContent = `Score: ${totalScore}`;
         }
