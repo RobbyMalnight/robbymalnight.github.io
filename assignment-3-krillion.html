@@ -123,16 +123,7 @@
                     "krillion": ["LSC", "EAM"],
                 },
             },
-            # {
-            #     "prompt": "Name a drink you can get at the Pryz Market",
-            #     "answers": {
-            #         "plankton": ["Coffee", "Tea", "Soda"],
-            #         "schooler": ["Juice", "Water", "Milk"],
-            #         "rare": ["Smoothie", "Lemonade", "Hot Chocolate"],
-            #         "deep_cut": ["Tea Latte", "Cold Brew", "Espresso"],
-            #         "krillion": ["Kombucha", "Matcha", "Chai"],
-            #     },
-            # },
+
         ];
         
         let currentRound = 0;
@@ -268,7 +259,7 @@
             resultDiv.style.minHeight = '20px';
             
             if (is_time_up) {
-                resultDiv.innerHTML = '⏰ Time'"'"'s up! No points awarded.';
+                resultDiv.innerHTML = '⏰ Time\'s up! No points awarded.';
             } else {
                 const rarity_name = get_rarity_level_name(points);
                 resultDiv.innerHTML = `✓ ${rarity_name}! +${points} points`;
@@ -349,5 +340,3 @@
     </div>
 </body>
 </html>
-PYEOF
-Successfully wrote to /home/rmalnight/AI109/robbymalnight.github.io/assignment-3-krillion.html
