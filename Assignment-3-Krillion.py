@@ -4,6 +4,7 @@
 import sys
 import time
 import random
+import select
 
 
 PROMPTS = [
@@ -193,7 +194,6 @@ def main():
 
         if remaining <= 0:
             # Time expired - no points
-            nonlocal_total_score = total_score  # temporarily capture
             cls()
             print("=" * 50)
             print(f"Round {current_round + 1} of 4")
@@ -203,7 +203,6 @@ def main():
             print()
             print(f"Prompt: {prompt_data['prompt']}")
             print()
-            total_score += 0
             current_round += 1
             time.sleep(1.5)
             return  # Return to main loop
@@ -220,7 +219,6 @@ def main():
             print()
             print(f"Prompt: {prompt_data['prompt']}")
             print()
-            total_score += 0
             current_round += 1
             time.sleep(1.5)
             return

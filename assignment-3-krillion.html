@@ -411,9 +411,50 @@ if (hyphenMatch) {
             answerInput.style.display = 'none';
             submitBtn.style.display = 'none';
             msgDiv.innerHTML = '';
-            
+            // Calculate average score
+            const averageScore = totalScore / 4;
+            // Display final score
             finalScoreDisplay.textContent = totalScore;
+            // Determine response based on average
+            const response = getAverageResponse(averageScore);
+            const responseDiv = document.createElement('div');
+            responseDiv.style.marginTop = '1rem';
+            responseDiv.style.fontSize = '1.2rem';
+            responseDiv.style.fontWeight = 'bold';
+            responseDiv.style.color = '#2c3e50';
+            if (response) {
+                responseDiv.innerHTML = `📊 Average: ${averageScore.toFixed(1)}
+                ${response}`;
+            } else {
+                responseDiv.innerHTML = `📊 Average: ${averageScore.toFixed(1)}`;
+            }
+            finalScoreDisplay.parentNode.insertBefore(responseDiv, finalScore.nextSibling);
             finalScreen.style.display = 'block';
+        }
+
+        // Get response based on average score
+        function getAverageResponse(average) {
+            // Exact 100 first (highest priority)
+            if (average == 100) {
+                return "Nothing escapes you! You are one in a Krillion! There is nothing left to learn...or is there?";
+            }
+            // Close to 99
+            if (average >= 67.5 && average < 100) {
+                return "Impressive! You know almost everything and very little escapes your grasp. There is just a bit more information that escapes you. What could it be?";
+            }
+            // Close to 50
+            if (average >= 37.5 && average < 67.5) {
+                return "You know some rare information! There is little knowledge that escapes your grasp, but could there be more?";
+            }
+            // Close to 25
+            if (average >= 17.5 && average < 37.5) {
+                return "A schooler. You have some good knowledge, but there is a lot more below the surface. Keep exploring!";
+            }
+            // Close to 10
+            if (average >= 0 && average < 17.5) {
+                return "You are a plankton. Keep trying to fish in the sea for information";
+            }
+            return "";
         }
 
         // Event listeners
