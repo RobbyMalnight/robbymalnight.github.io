@@ -1,8 +1,10 @@
+# Krillion Obscure Response Game
+# Baseline — 4 rounds with visible countdown timer, fresh start each round
+
 import sys
 import time
 import random
-import threading
-import os
+
 
 PROMPTS = [
     {
@@ -91,49 +93,31 @@ def format_time_left(seconds):
     return f"{mins}:{secs:02d}"
 
 
-class KrillionConsole:
-    def __init__(self):
-        self.total_score = 0
-        self.current_round = 0
-        self.game_over = False
+def main():
+    """Main game function - 4 rounds with 25-second timer."""
+    total_score = 0
+    current_round = 0
 
-    def start(self):
-        """Start the game with a start screen."""
+    def show_start_screen():
         cls()
         print("=" * 50)
-        print("     KRILLION - CUA Edition")
+        print("   Krillion - CUA Edition")
         print("=" * 50)
         print()
         print("Instructions:")
         print("- 4 rounds total")
         print("- Each round: 25 second timer")
-        print("- Answers categorized by rarity (Plankton/Schooler/Rare/Deep Cut/Krillion)")
-        print("- Press ENTER after typing your answer")
+        print("- Answers categorized by rarity (Plankton/ Schooler/ Rare/ Deep Cut/ Krillion)")
+        print("- If you give an answer not in the list, you'll get 0 points and try again")
+        print("- Press ENTER to start the game...")
         print()
-        print("Press ENTER to start the game...")
         input()
-        self.run_game()
 
-    def run_game(self):
-        """Run the 4-round game loop."""
-        self.total_score = 0
-        self.current_round = 0
-
-        while self.current_round < 4 and not self.game_over:
-            self.play_round()
-
-        self.show_final_score()
-
-    def play_round(self):
-        """Play a single round with 25-second visible countdown timer."""
-        prompt_data = PROMPTS[self.current_round]
-        start_time = time.time()
-        elapsed = 0
-        answer = None
-
+    def show_round_start(round_num, prompt_data):
+        """Show the start of a round with fresh interface."""
         cls()
         print("=" * 50)
-        print(f"Round {self.current_round + 1} of 4")
+        print(f"Round {round_num} of 4")
         print("=" * 50)
         print()
         print(f"Prompt: {prompt_data['prompt']}")
@@ -143,6 +127,42 @@ class KrillionConsole:
         print("-" * 40)
         print()
         print("Your answer: ", end="", flush=True)
+
+    def show_result(is_time_up, points, user_answer="", prompt_data=None):
+        """Show result and wait for Enter before next round."""
+        cls()
+        print("=" * 50)
+        print(f"Round {current_round + 1} of 4")
+        print("=" * 50)
+        print()
+        if is_time_up:
+            print("⏰ TIME'S UP! No points awarded.")
+        else:
+            rarity_name = "Plankton" if points == 10 else "Schooler" if points == 25 else "Rare" if points == 50 else "Deep Cut" if points == 85 else "Krillion"
+            print(f"✓ {rarity_name}! +{points} points")
+            if user_answer:
+                print(f"Your answer: {user_answer}")
+        print()
+        print(f"Current total score: {total_score}")
+        print()
+        print("Press Enter to continue to next round...")
+        input()
+
+    def play_round(round_num, prompt_data):
+        """Play a single round with 25-second timer.
+        
+        Key features:
+        - Fresh blank textbox for each round
+        - Timer counts down at all times
+        - After answer or time expiry: brief pause, then fresh start
+        - Invalid answers don't count as Krillion, allow re-attempts"""
+        nonlocal total_score, current_round
+        start_time = time.time()
+        elapsed = 0
+        answer = None
+        valid_answer_given = False
+
+        show_round_start(current_round + 1, prompt_data)
 
         # Track time and display countdown
         while elapsed < 25:
@@ -155,77 +175,100 @@ class KrillionConsole:
             print(f"\rTime remaining: {format_time_left(remaining)}  ", end="", flush=True)
 
             # Check for input without blocking (non-blocking check)
-            # If input is available, read it
             if sys.stdin in select.select([sys.stdin], [], [], 0.1)[0]:
-                # There's input available
                 line = sys.stdin.readline().rstrip("\n")
                 if line.strip():
                     answer = line.strip()
-                    # We got an answer, but keep checking time
-                    # Actually, let's just break and process the answer
-                    break
+                    # Check if this answer is valid for this prompt
+                    rarity = get_rarity_level(answer, prompt_data)
+                    # If rarity is NOT \"krillion\", the answer is valid (in the known list)
+                    if rarity != "krillion":
+                        valid_answer_given = True
+                    # If we have a valid answer, break and process it
+                    if valid_answer_given:
+                        break
 
         # Stop updating timer
         remaining = 25 - int(elapsed)
+
         if remaining <= 0:
+            # Time expired - no points
+            nonlocal_total_score = total_score  # temporarily capture
             cls()
             print("=" * 50)
-            print(f"Round {self.current_round + 1} of 4")
+            print(f"Round {current_round + 1} of 4")
             print("=" * 50)
             print()
             print("⏰ TIME'S UP! No points awarded.")
             print()
             print(f"Prompt: {prompt_data['prompt']}")
             print()
-            self.total_score += 0
-            self.current_round += 1
+            total_score += 0
+            current_round += 1
+            time.sleep(1.5)
+            return  # Return to main loop
+
+        # User answered in time
+        if not valid_answer_given:
+            # No valid answer given within time limit
+            cls()
+            print("=" * 50)
+            print(f"Round {current_round + 1} of 4")
+            print("=" * 50)
+            print()
+            print("⏰ Time's up! No points awarded (no valid answer).")
+            print()
+            print(f"Prompt: {prompt_data['prompt']}")
+            print()
+            total_score += 0
+            current_round += 1
             time.sleep(1.5)
             return
 
-        # User answered in time
+        # User answered in time with a valid answer
         user_answer = answer if answer else ""
         rarity = get_rarity_level(user_answer, prompt_data)
         points = award_points(rarity)
-        self.total_score += points
+        total_score += points
 
         cls()
         print("=" * 50)
-        print(f"Round {self.current_round + 1} of 4")
+        print(f"Round {current_round + 1} of 4")
         print("=" * 50)
         print()
-        print(f"✓ {self.get_rarity_level_name(points)}! +{points} points")
+        rarity_names = {10: "Plankton", 25: "Schooler", 50: "Rare", 85: "Deep Cut", 100: "Krillion"}
+        print(f"✓ {rarity_names[points]}! +{points} points")
         if user_answer:
             print(f"Your answer: {user_answer}")
         print()
-        print(f"Current total score: {self.total_score}")
+        print(f"Current total score: {total_score}")
         print()
         print("Press Enter to continue to next round...")
         input()
-        self.current_round += 1
 
-    def get_rarity_level_name(self, points):
-        """Convert points to rarity level name."""
-        levels = {10: "Plankton", 25: "Schooler", 50: "Rare", 85: "Deep Cut", 100: "Krillion"}
-        return levels.get(points, "Unknown")
-
-    def show_final_score(self):
-        """Display the final score after all prompts."""
+    def show_final_score():
         cls()
         print("=" * 50)
         print("     GAME OVER")
         print("=" * 50)
         print()
-        print(f"Your final score: {self.total_score}")
+        print(f"Your final score: {total_score}")
         print(f"Out of 400 possible points (4 rounds × 100 max)")
         print()
         print("Press Enter to exit...")
         input()
 
 
-def main():
-    game = KrillionConsole()
-    game.start()
+    # ---- Game start ----
+    show_start_screen()
+
+    current_round = 0
+    while current_round < 4:
+        play_round(current_round, PROMPTS[current_round])
+
+    show_final_score()
 
 
 if __name__ == "__main__":
     main()
+PYEOF
