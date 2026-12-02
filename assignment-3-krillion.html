@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignment 3 – Krillion Python Game</title>
+    <title>Krillion - CUA Edition</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -22,83 +22,298 @@
         }
         .container { max-width: 800px; margin: 2rem auto; padding: 2rem 1.5rem; }
         h1 { margin-bottom: 0.5rem; text-align: center; }
-        nav { background: var(--primary); padding: 0.8rem 1.5rem; }
-        nav ul { list-style: none; display: flex; gap: 1.5rem; }
-        nav ul li a { color: white; text-decoration: none; font-weight: 500; transition: color 0.2s; }
-        nav ul li a:hover { color: var(--accent); }
+        .nav { background: var(--primary); padding: 0.8rem 1.5rem; }
+        .nav ul { list-style: none; display: flex; gap: 1.5rem; }
+        .nav ul li a { color: white; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .nav ul li a:hover { color: var(--accent); }
         .code-box { background: #2c3e50; color: #f5f5f5; padding: 2rem; border-radius: 16px; margin: 2rem 0; }
         .code-box pre { overflow-x: auto; }
         .code-box code { font-family: "Fira Code", "Consolas", "Monaco", monospace; font-size: 0.9rem; }
         .btn { display: inline-block; padding: 0.6rem 1.2rem; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; margin: 0.5rem; }
         .btn:hover { background: #c0392b; }
-        footer { text-align: center; padding: 2rem; color: #777; font-size: 0.9rem; }
+        .btn-secondary { background: #7f8c8d; }
+        .btn-secondary:hover { background: #95a5a6; }
+        .prompt-box { background: #ecf0f1; padding: 1.5rem; border-radius: 8; margin: 1rem 0; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+        .timer-box { background: #e74c3c; color: white; padding: 1rem; border-radius: 8; text-align: center; min-height: 40px; }
+        .input-area { margin: 1rem 0; display: flex; gap: 0.5rem; }
+        input { padding: 0.5rem; font-size: 1rem; }
+        #msg { margin: 1rem 0; min-height: 20px; }
+        .round-info { background: #34495e; color: white; padding: 0.5rem 1rem; border-radius: 4; margin: 0.5rem 0; }
+        .score { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
     </style>
 </head>
 <body>
-    <nav>
+    <div class="nav">
         <ul>
             <li><a href="index.html">Home</a></li>
             <li><a href="projects.html">Projects</a></li>
             <li><a href="about.html">About</a></li>
         </ul>
-    </nav>
-
-    <div class="container">
-        <h1>Assignment 3: Krillion Python Game</h1>
-
-        <div class="code-box">
-            <h3>Base file: <code>Assignment-3-Krillion.py</code></h3>
-            <pre><code>#!/usr/bin/env python3
-"""Assignment-3-Krillion - Base game template"""
-
-import sys
-import time
-import random
-
-
-def display_welcome():
-    print("=" * 40)
-    print("   Welcome to Krillion!")
-    print("=" * 40)
-
-
-def get_user_choice():
-    while True:
-        choice = input("\nYour move (or 'quit' to exit): ").strip().lower()
-        if choice in ("quit", "q"):
-            print("Thanks for playing!")
-            sys.exit(0)
-        elif choice:
-            return choice
-        else:
-            print("Please enter a valid move.")
-
-
-def main():
-    display_welcome()
-    score = 0
-    print("\nStarting game loop... (press Ctrl+C or type 'quit' to stop)\n")
-
-    try:
-        while True:
-            choice = get_user_choice()
-            # --- TODO: Add your game logic here ---
-            score += 1
-            print(f"Score: {score}")
-    except KeyboardInterrupt:
-        print("\n\nGame interrupted. Final score: {}".format(score))
-
-
-if __name__ == "__main__":
-    main()
-</code></pre>
-        </div>
-
-        <a href="projects.html" class="btn">← Back to Projects</a>
     </div>
 
-    <footer>
-        &copy; 2026 AI109WebsiteRM
-    </footer>
+    <div class="container">
+        <h1>Krillion - CUA Edition</h1>
+        
+        <div class="round-info" id="roundInfo">
+            Round 1 of 4
+        </div>
+        
+        <div class="prompt-box" id="promptBox">
+            &nbsp;
+        </div>
+        
+        <div class="timer-box" id="timerBox">
+            25:00
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="answerInput" maxlength="100" placeholder="Your answer">
+            <button class="btn" id="submitBtn">Submit</button>
+        </div>
+        
+        <div id="msg"></div>
+        
+        <div class="score" id="scoreDisplay">Score: 0</div>
+
+        <div id="finalScreen" style="display:none; text-align:center; margin-top:3rem;">
+            <h2>Game Over!</h2>
+            <div class="score" id="finalScore">0</div>
+            <button class="btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data from CUA Krillion
+        const PROMPTS = [
+            {
+                "prompt": "Name a country you can study abroad in (according to CUAbroad's website)",
+                "answers": {
+                    "plankton": ["Italy", "Ireland", "France"],
+                    "schooler": ["UK", "Australia", "Spain", "Japan", "Germany"],
+                    "rare": ["Brazil", "Mexico", "Egypt", "New Zealand", "Peru", "South Korea", "Austria", "Argentina"],
+                    "deep_cut": ["Fiji", "Iceland", "Uruguay"],
+                    "krillion": ["Faroe Islands", "Greenland", "Liechtenstein"],
+                },
+            },
+            {
+                "prompt": "Name a building on campus",
+                "answers": {
+                    "plankton": ["Pryz", "Conway", "Maloney", "Mullen", "Caldwell", "Garvey", "Flather/Ryan/Reagan"],
+                    "schooler": ["Gibbons", "Shahan", "Mcgivney", "Pangborn", "Crough", "Mcmahon", "Columbus School of Law", "Hannan", "Leahy", "CV", "Kane/Medical Center", "Opus", "Mills N/S", "Dufour"],
+                    "rare": ["Father O' Conell", "McCortWard", "Ward", "Hartke", "St. Lawrence Village", "O'Boyle", "Aquinas"],
+                    "deep_cut": ["Nursing-Bio", "Gowan", "Curley", "Salve Regina", "Nugent", "Marist", "Power Plant"],
+                    "krillion": ["McCarthy"],
+                },
+            },
+            {
+                "prompt": "Name a stop on the Red Line metro",
+                "answers": {
+                    "plankton": ["Brookland-CUA", "Shady Grove", "Glenmont"],
+                    "schooler": ["Metro Center", "Gallery Place/Chinatown", "Rhode Island", "Fort Totten", "Noma-Gallaudet"],
+                    "rare": ["Silver Spring", "Judiciary Square", "Farragut North", "Woodley Park", "Tenleytown-AU", "Friendship Heights", "Bethesda"],
+                    "deep_cut": ["Forest Glen", "Wheaton", "Takoma", "Cleveland Park", "Van Ness-UDC", "Medical Center", "North Bethesda"],
+                    "krillion": ["Twinbrook", "Grosvenor-strathmore"],
+                },
+            },
+            {
+                "prompt": "Name a course code (ex: PHIL (Philosophy)) (not counting courses at other universities)",
+                "answers": {
+                    "plankton": ["ART", "BUS", "CHEM", "ECON", "EDUC", "ENG", "FREN", "HIST", "ITAL", "LANG", "NURS", "PHIL", "POL", "PSY", "SPAN", "TRS"],
+                    "schooler": ["ACCT", "ANTH", "ASL", "BIOL", "CEE", "CSC", "DNCE", "DR", "ENGR", "FIN", "GER", "GS", "HUM", "LAT", "LAW", "PHYS", "SAS", "MDIA"],
+                    "rare": ["ARPL", "BE", "BMAG", "CHN", "CLAS", "CRIM", "DA", "EE", "ENTR", "EURO", "GR", "IENG", "INFO", "SEM", "SOC", "UGS", "ME"],
+                    "deep_cut": ["AFRI", "APN", "ARAB", "ASWR", "CL", "CMGT", "ECST", "GL", "HUMM", "HUMR", "IRSH", "PLCY", "SARC", "SRES", "SSS", "WASH"],
+                    "krillion": ["LSC", "EAM"],
+                },
+            },
+        ];
+
+        let currentRound = 0;
+        let totalScore = 0;
+        let timerInterval = null;
+        let timerSeconds = 25;
+        let gameStarted = false;
+
+        // DOM elements
+        const promptBox = document.getElementById('promptBox');
+        const timerBox = document.getElementById('timerBox');
+        const answerInput = document.getElementById('answerInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const msgDiv = document.getElementById('msg');
+        const roundInfo = document.getElementById('roundInfo');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const finalScreen = document.getElementById('finalScreen');
+        const finalScoreDisplay = document.getElementById('finalScore');
+
+        // Initialize game
+        function startGame() {
+            currentRound = 0;
+            totalScore = 0;
+            gameStarted = true;
+            finalScreen.style.display = 'none';
+            showPrompt();
+        }
+
+        // Show prompt and start timer
+        function showPrompt() {
+            if (currentRound >= PROMPTS.length) {
+                showFinalScore();
+                return;
+            }
+
+            const promptData = PROMPTS[currentRound];
+            promptBox.innerHTML = '&nbsp;'; // Clear
+            
+            // Create prompt element with animation
+            const promptEl = document.createElement('div');
+            promptEl.className = 'prompt-box';
+            promptEl.innerHTML = `<strong>Round ${currentRound + 1} of 4:</strong> ${promptData['prompt']}`;
+            promptBox.innerHTML = '';
+            promptBox.appendChild(promptEl);
+            
+            // Start 25-second timer
+            startTimer();
+            roundInfo.textContent = `Round ${currentRound + 1} of 4`;
+        }
+
+        // Start the 25-second countdown timer
+        function startTimer() {
+            timerSeconds = 25;
+            timerBox.textContent = '25:00';
+            
+            // Clear any existing interval
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                const mins = Math.floor(timerSeconds / 60);
+                const secs = timerSeconds % 60;
+                timerBox.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerBox.textContent = '00:00';
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        // Handle timeout when time runs out
+        function handleTimeout() {
+            totalScore += 0;
+            showResult(0, '', 'timeout');
+            // Move to next round after 1.5 seconds
+            setTimeout(() => {
+                currentRound++;
+                showPrompt();
+            }, 1500);
+        }
+
+        // Process user's answer
+        function submitAnswer() {
+            const userAnswer = answerInput.value.trim();
+            if (!userAnswer && timerInterval) {
+                // If no answer but timer running, still process
+                handleTimeout();
+                return;
+            }
+            
+            clearInterval(timerInterval);
+            timerInterval = null;
+            
+            const rarity = getRarityLevel(userAnswer);
+            const points = awardPoints(rarity);
+            totalScore += points;
+            
+            showResult(points, userAnswer, 'correct');
+            
+            // Move to next round after 1.5 seconds
+            setTimeout(() => {
+                currentRound++;
+                showPrompt();
+            }, 1500);
+        }
+
+        // Get rarity level of answer
+        function getRarityLevel(userAnswer) {
+            const promptData = PROMPTS[currentRound];
+            const answers = promptData['answers'];
+            for (const level of Object.keys(answers)) {
+                if (answers[level].includes(userAnswer)) {
+                    return level;
+                }
+            }
+            return 'krillion';
+        }
+
+        // Award points based on rarity
+        function awardPoints(rarityLevel) {
+            const points = {
+                'plankton': 10,
+                'schooler': 25,
+                'rare': 50,
+                'deep_cut': 85,
+                'krillion': 100,
+            };
+            return points[rarityLevel] || 0;
+        }
+
+        // Get rarity name from points
+        function getRarityLevelName(points) {
+            const levels = {10: 'Plankton', 25: 'Schooler', 50: 'Rare', 85: 'Deep Cut', 100: 'Krillion'};
+            return levels[points] || 'Unknown';
+        }
+
+        // Display round result
+        function showResult(points, userAnswer, status) {
+            msgDiv.textContent = '';
+            
+            const resultDiv = document.createElement('div');
+            resultDiv.style.minHeight = '20px';
+            
+            if (status === 'timeout') {
+                resultDiv.innerHTML = '⏰ Time\'s up! No points awarded.';
+            } else {
+                const rarityName = getRarityLevelName(points);
+                resultDiv.innerHTML = `✓ ${rarityName}! +${points} points`;
+                if (userAnswer) {
+                    const smallDiv = document.createElement('div');
+                    smallDiv.style.fontSize = '0.8rem';
+                    smallDiv.style.color = 'var(--text)';
+                    smallDiv.innerHTML = `Your answer: ${userAnswer}`;
+                    resultDiv.appendChild(smallDiv);
+                }
+            }
+            
+            msgDiv.appendChild(resultDiv);
+            scoreDisplay.textContent = `Score: ${totalScore}`;
+        }
+
+        // Show final score
+        function showFinalScore() {
+            roundInfo.style.display = 'none';
+            promptBox.style.display = 'none';
+            timerBox.style.display = 'none';
+            answerInput.style.display = 'none';
+            submitBtn.style.display = 'none';
+            msgDiv.innerHTML = '';
+            
+            finalScoreDisplay.textContent = totalScore;
+            finalScreen.style.display = 'block';
+        }
+
+        // Event listeners
+        submitBtn.addEventListener('click', submitAnswer);
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitAnswer();
+            }
+        });
+
+        // Initialize on load
+        startGame();
+    </script>
 </body>
 </html>
